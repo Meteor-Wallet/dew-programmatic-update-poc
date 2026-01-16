@@ -1,63 +1,30 @@
-# Basic Auction Contract 
+# Steps to test
 
-This directory contains a Rust contract that is used as part of the [Basic Auction Tutorial](https://docs.near.org/tutorials/auction/basic-auction).
+1. Build the contract
+2. Upload the contract and initialise it. Sample command:
 
-The contract is a simple auction where you can place bids, view the highest bid, and claim the tokens at the end of the auction.
-
-This repo showcases the basic anatomy of a smart contract application on NEAR Protocol that showcases how to store data in a contract, how to update the state, and then how to read it.
-There are also unit tests, integration tests, and CI/CD pipelines preconfigured for your reference.
-
----
-
-## How to Build Locally?
-
-Install [`cargo-near`](https://github.com/near/cargo-near) and run:
-
-```bash
-cargo near build
+```shell
+near transaction construct-transaction stevekok.testnet test-160126-01.stevekok.testnet add-action create-account add-action transfer '5 NEAR' add-action deploy-contract use-file target/near/dew_programmatic_update_poc.wasm with-init-call new json-args {} prepaid-gas '100.0 Tgas' attached-deposit '0 NEAR' skip network-config testnet sign-with-keychain send
 ```
 
-## How to Test Locally?
+3. Uncomment this block of code.
 
-```bash
-cargo test
+```rust
+// pub fn proof_of_upgraded(&self) -> String {
+//     "Contract Upgraded Successfully".to_string()
+// }
 ```
 
-## How to Deploy?
+4. Build the contract another time, write down the bs58 code hash on a paper.
+5. Call the `upload_contract` method to submit the new contract. Sample command:
 
-Deployment is automated with GitHub Actions CI/CD pipeline.
-To deploy manually, install [`cargo-near`](https://github.com/near/cargo-near) and run:
-
-If you deploy for debugging purposes:
-
-```bash
-cargo near deploy build-non-reproducible-wasm
+```shell
+near contract call-function as-transaction test-160126-01.testnet upload_contract file-args target/near/dew_programmatic_update_poc.wasm prepaid-gas '100.0 Tgas' attached-deposit '0 NEAR' sign-as stevekok.testnet network-config testnet sign-with-keychain send
 ```
 
-If you deploy production ready smart contract:
+6. Make sure the returned value from function call of above step is same with the bs58 code hash written down on paper.
+7. Call the `policy_proposal` method to stimulate a voting process. In real life it should be multisig. Sample command:
 
-```bash
-cargo near deploy build-reproducible-wasm
+```shell
+near contract call-function as-transaction test-160126-01.stevekok.testnet policy_proposal json-args '{"policy_id":"deploy_uploaded_contract","args":"6xNLJW75kvWjg8aBas5VYmb9mxEFF4kM1o5LAqxXQLDE"}' prepaid-gas '100.0 Tgas' attached-deposit '0 NEAR' sign-as stevekok.testnet network-config testnet sign-with-keychain send
 ```
-
-## Initialize the contract
-
-```bash
-# on Linux / Windows WSL
-TWO_MINUTES_FROM_NOW=$(date -d '+2 minutes' +%s000000000)
-# on MacOS
-TWO_MINUTES_FROM_NOW=$(date -v+2M +%s000000000)
-
-near contract call-function as-transaction '<CONTRACT_ACCOUNT_ID>' init json-args '{"end_time": "'$TWO_MINUTES_FROM_NOW'", "auctioneer": "<AUCTIONEER_ACCOUNT_ID>"}' prepaid-gas '30.0 Tgas' attached-deposit '0 NEAR'
-```
-
-## Useful Links
-
-- [cargo-near](https://github.com/near/cargo-near) - NEAR smart contract development toolkit for Rust
-- [near CLI](https://near.cli.rs) - Interact with NEAR blockchain from command line
-- [NEAR Rust SDK Documentation](https://docs.near.org/sdk/rust/introduction)
-- [NEAR Documentation](https://docs.near.org)
-- [NEAR StackOverflow](https://stackoverflow.com/questions/tagged/nearprotocol)
-- [NEAR Discord](https://near.chat)
-- [NEAR Telegram Developers Community Group](https://t.me/neardev)
-- NEAR DevHub: [Telegram](https://t.me/neardevhub), [Twitter](https://twitter.com/neardevhub)

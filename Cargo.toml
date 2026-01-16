@@ -36,6 +36,8 @@ container_build_command = [
 
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 [dependencies]
+borsh = "1.6.0"
+bs58 = "0.5.1"
 near-sdk = "5.23"
 
 [dev-dependencies]
