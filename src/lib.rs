@@ -143,7 +143,7 @@ impl Contract {
     pub fn new() -> Self {
         Self {
             users: Vec::new(), // V1
-            // users: IterableSet::new(StorageKey::Users), // V2
+            // users: near_sdk::store::IterableSet::new(StorageKey::Users), // V2
             contract_wasm: LazyOption::new(StorageKey::ContractWasm, None),
             contract_code_hash: None,
         }
@@ -158,7 +158,7 @@ impl Contract {
 
         let mut new_contract: Contract = Contract {
             users: old_contract.users, // V1
-            // users: IterableSet::new(StorageKey::Users), // V2
+            // users: near_sdk::store::IterableSet::new(StorageKey::Users), // V2
             contract_wasm: old_contract.contract_wasm,
             contract_code_hash: old_contract.contract_code_hash,
         };
