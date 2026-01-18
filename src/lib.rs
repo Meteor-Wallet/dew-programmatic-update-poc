@@ -10,29 +10,46 @@ use near_sdk::{
 #[near(contract_state)]
 #[derive(PanicOnDefault)] // The contract is required to be initialized with `#[init]` functions
 pub struct Contract {
+    users: Vec<AccountId>, // V1
+    // users: near_sdk::store::IterableSet<AccountId>, // V2
     contract_wasm: LazyOption<Vec<u8>>,
     contract_code_hash: Option<String>,
 }
 
+// Comment out for V1, uncomment for V2
+// #[derive(near_sdk::borsh::BorshDeserialize)]
+// pub struct ContractV1 {
+//     users: Vec<AccountId>,
+//     contract_wasm: LazyOption<Vec<u8>>,
+//     contract_code_hash: Option<String>,
+// }
+
 #[derive(BorshStorageKey, BorshSerialize)]
 enum StorageKey {
     ContractWasm,
+    // Comment out for V1, uncomment for V2
+    // Users,
 }
 
 // Implement the contract functions
 #[near]
 impl Contract {
-    // Comment out this function on first build and deploy
-    // Uncomment and use it after uploading to build a new contract
-    // This method can verify that the contract has been upgraded successfully
-    // pub fn proof_of_upgraded(&self) -> String {
-    //     "Contract Upgraded Successfully".to_string()
-    // }
-
     // A function to mimic current dew architecture, for simple demonstration, always return true
     fn internal_is_owner(account_id: &AccountId) -> bool {
         let _ = account_id;
         true
+    }
+
+    pub fn register_user(&mut self, user: AccountId) {
+        self.users.push(user); // V1
+
+        // self.users.insert(user); // V2
+    }
+
+    pub fn get_users(&mut self) -> Vec<AccountId> {
+        self.users.clone() // V1
+
+        // self.users.iter().cloned().collect() // V2
     }
 
     pub fn upload_contract(&mut self) -> String {
@@ -125,6 +142,8 @@ impl Contract {
     #[init]
     pub fn new() -> Self {
         Self {
+            users: Vec::new(), // V1
+            // users: IterableSet::new(StorageKey::Users), // V2
             contract_wasm: LazyOption::new(StorageKey::ContractWasm, None),
             contract_code_hash: None,
         }
@@ -133,13 +152,25 @@ impl Contract {
     #[private]
     #[init(ignore_state)]
     pub fn migrate() -> Self {
-        let mut old_contract: Contract = env::state_read().expect("read state failed");
+        let old_contract: Contract = env::state_read().expect("read state failed"); // V1
 
-        // Add more logic if needed
+        // let old_contract: ContractV1 = env::state_read().expect("read state failed"); // V2
 
-        old_contract.contract_wasm.set(None);
-        old_contract.contract_code_hash = None;
+        let mut new_contract: Contract = Contract {
+            users: old_contract.users, // V1
+            // users: IterableSet::new(StorageKey::Users), // V2
+            contract_wasm: old_contract.contract_wasm,
+            contract_code_hash: old_contract.contract_code_hash,
+        };
 
-        old_contract
+        // Comment out for V1, uncomment for V2
+        // old_contract.users.into_iter().for_each(|user| {
+        //     new_contract.users.insert(user);
+        // });
+
+        new_contract.contract_wasm.set(None);
+        new_contract.contract_code_hash = None;
+
+        new_contract
     }
 }
